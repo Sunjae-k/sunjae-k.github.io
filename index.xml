@@ -6,6 +6,24 @@
       <description>최근 10 건 on Sunjae blog</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
       <item>
+    <title>Sunjae blog</title>
+    <link>https://sunjae-k.github.io/</link>
+    <guid>https://sunjae-k.github.io/</guid>
+    <description><![CDATA[ AI Agent, RAG, local-first AI를 운영·검증·문서 구조 관점에서 해석하는 Sunjae blog ]]></description>
+    <pubDate>Tue, 17 Nov 2026 15:00:00 GMT</pubDate>
+  </item><item>
+    <title>Qwen4 아키텍처 그림 읽기: GDN·QSA·MoE는 각각 무슨 일을 할까?</title>
+    <link>https://sunjae-k.github.io/qwen4-architecture-reading</link>
+    <guid>https://sunjae-k.github.io/qwen4-architecture-reading</guid>
+    <description><![CDATA[ 긴 문맥을 압축하는 GDN, 관련 구간을 고르는 QSA, 네 갈래 잔차 경로와 N-gram 조회를 그림으로 따라갑니다. ]]></description>
+    <pubDate>Tue, 17 Nov 2026 15:00:00 GMT</pubDate>
+  </item><item>
+    <title>Topics</title>
+    <link>https://sunjae-k.github.io/topics</link>
+    <guid>https://sunjae-k.github.io/topics</guid>
+    <description><![CDATA[ Sunjae blog의 공개 글을 AI Agent 운영, RAG 문서 운영, 제품 AI, 도시·공간 AI, 시각 지식 산출물 주제로 묶은 읽기 목차. ]]></description>
+    <pubDate>Tue, 17 Nov 2026 15:00:00 GMT</pubDate>
+  </item><item>
     <title>작은 모델을 여러 번 돌리면 정말 저렴해질까?</title>
     <link>https://sunjae-k.github.io/looped-transformer-cost</link>
     <guid>https://sunjae-k.github.io/looped-transformer-cost</guid>
@@ -16,12 +34,6 @@
     <link>https://sunjae-k.github.io/geospatial-prediction-agent-design</link>
     <guid>https://sunjae-k.github.io/geospatial-prediction-agent-design</guid>
     <description><![CDATA[ Planetary Prediction Engine 논문을 통해 자연어 공간 예측 Agent의 실제 구조와 실험 경계를 살피고, 분석 단위·데이터 계보·누수 통제·공간 검증을 먼저 설계해야 하는 이유를 정리합니다. ]]></description>
-    <pubDate>Thu, 27 Aug 2026 15:00:00 GMT</pubDate>
-  </item><item>
-    <title>Sunjae blog</title>
-    <link>https://sunjae-k.github.io/</link>
-    <guid>https://sunjae-k.github.io/</guid>
-    <description><![CDATA[ AI Agent, RAG, local-first AI를 운영·검증·문서 구조 관점에서 해석하는 Sunjae blog ]]></description>
     <pubDate>Thu, 27 Aug 2026 15:00:00 GMT</pubDate>
   </item><item>
     <title>Agent Harness를 기능 목록으로 설계하면 놓치는 것</title>
@@ -42,12 +54,6 @@
     <description><![CDATA[ LangGraph의 State·Node·Edge·Checkpoint 사고가 여러 Agent의 작업 분해, 소유권, 증거와 승인 설계로 어떻게 넓어지는지 살펴봅니다. ]]></description>
     <pubDate>Tue, 11 Aug 2026 15:00:00 GMT</pubDate>
   </item><item>
-    <title>Topics</title>
-    <link>https://sunjae-k.github.io/topics</link>
-    <guid>https://sunjae-k.github.io/topics</guid>
-    <description><![CDATA[ Sunjae blog의 공개 글을 AI Agent 운영, RAG 문서 운영, 제품 AI, 도시·공간 AI, 시각 지식 산출물 주제로 묶은 읽기 목차. ]]></description>
-    <pubDate>Tue, 11 Aug 2026 15:00:00 GMT</pubDate>
-  </item><item>
     <title>생활권 점수만으로는 왜 실제 보행을 설명할 수 없을까: 접근성·보행환경·행동을 분리하는 법</title>
     <link>https://sunjae-k.github.io/walkability-vs-walking</link>
     <guid>https://sunjae-k.github.io/walkability-vs-walking</guid>
@@ -59,18 +65,6 @@
     <guid>https://sunjae-k.github.io/openai-realtime-voice-continuous-interaction</guid>
     <description><![CDATA[ GPT-Live와 Realtime API의 공개 자료를 바탕으로 OpenAI가 음성 대화의 듣기·응답·중단과 긴 작업을 어떻게 분리해 제어하는지 살펴봅니다. ]]></description>
     <pubDate>Tue, 04 Aug 2026 15:00:00 GMT</pubDate>
-  </item><item>
-    <title>여러 모델의 협업을 하나의 모델처럼 제공한다면</title>
-    <link>https://sunjae-k.github.io/sakana-fugu-multi-agent-system-as-a-model</link>
-    <guid>https://sunjae-k.github.io/sakana-fugu-multi-agent-system-as-a-model</guid>
-    <description><![CDATA[ Sakana Fugu의 Multi-Agent System as a Model이 넓힌 모델의 경계와, 동적 orchestration을 작업 완료 비용으로 평가해야 하는 이유를 살펴봅니다. ]]></description>
-    <pubDate>Wed, 22 Jul 2026 15:00:00 GMT</pubDate>
-  </item><item>
-    <title>GPT-5.6 가이드를 읽으며 다시 정한 것: effort를 올리기 전에 프롬프트부터 줄여보기</title>
-    <link>https://sunjae-k.github.io/gpt-5-6-model-effort-prompt-diet</link>
-    <guid>https://sunjae-k.github.io/gpt-5-6-model-effort-prompt-diet</guid>
-    <description><![CDATA[ 새 모델 도입을 설정 변경이 아닌 대표 workload 평가로 다루고, reasoning effort와 prompt diet, tool routing을 분리해 비교하는 운영 원칙을 정리했다. ]]></description>
-    <pubDate>Mon, 13 Jul 2026 15:00:00 GMT</pubDate>
   </item>
     </channel>
   </rss>
