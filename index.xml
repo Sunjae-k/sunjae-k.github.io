@@ -5,7 +5,7 @@
       <link>https://sunjae-k.github.io</link>
       <description>최근 10 건 on Sunjae blog</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
-      <item>
+      <item><title>루프 트랜스포머는 왜 같은 층을 다시 쓸까?</title><link>https://sunjae-k.github.io/inkling-loop-economics</link><guid>https://sunjae-k.github.io/inkling-loop-economics</guid><description><![CDATA[ 풀이를 한 줄 더 쓰면 모델은 왜 더 계산할 수 있을까? GPT-2의 다음 토큰 예측에서 출발해 Inkling 2 Mini가 계산을 토큰 안으로 옮기는 과정과 그 효과를 살펴본다. ]]></description><pubDate>Sat, 28 Nov 2026 15:00:00 GMT</pubDate></item><item>
     <title>Sunjae blog</title>
     <link>https://sunjae-k.github.io/</link>
     <guid>https://sunjae-k.github.io/</guid>
@@ -59,12 +59,6 @@
     <guid>https://sunjae-k.github.io/walkability-vs-walking</guid>
     <description><![CDATA[ 시설 접근성 점수와 실제 보행 행동을 미국 272개 도시권의 위치 데이터 연구로 비교하고, 생활권 지표를 잠재 접근성·보행 마찰·관찰 행동으로 나눠야 하는 이유를 살펴봅니다. ]]></description>
     <pubDate>Tue, 11 Aug 2026 15:00:00 GMT</pubDate>
-  </item><item>
-    <title>OpenAI는 실시간 음성을 어떻게 다시 설계했나</title>
-    <link>https://sunjae-k.github.io/openai-realtime-voice-continuous-interaction</link>
-    <guid>https://sunjae-k.github.io/openai-realtime-voice-continuous-interaction</guid>
-    <description><![CDATA[ GPT-Live와 Realtime API의 공개 자료를 바탕으로 OpenAI가 음성 대화의 듣기·응답·중단과 긴 작업을 어떻게 분리해 제어하는지 살펴봅니다. ]]></description>
-    <pubDate>Tue, 04 Aug 2026 15:00:00 GMT</pubDate>
   </item>
     </channel>
   </rss>

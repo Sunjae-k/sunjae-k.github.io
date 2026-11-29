@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>루프 트랜스포머는 왜 같은 층을 다시 쓸까?</title><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--light:#171918;--lightgray:#353a38;--dark:#f1f3f1;--darkgray:#d3d7d4;--gray:#a6aaa7;--secondary:#67c2bc}
+body{margin:0;background:var(--light);color:var(--darkgray);font:1rem/1.78 "Noto Sans KR",system-ui,"Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{width:min(76rem,100%);margin:auto;padding-inline:clamp(1rem,4vw,3rem)}
+.mast{border-bottom:1px solid var(--lightgray);padding-block:1rem;font:bold 1rem/1.4 Consolas,monospace;letter-spacing:.02em;color:var(--dark)}
+.grid{display:grid;grid-template-columns: minmax(11rem,15rem) minmax(0,760px);gap:clamp(2rem,5vw,5rem)}
+header{grid-column:2;padding-block:2rem 0}
+.meta,aside summary{font:.84rem/1.6 Consolas,"Malgun Gothic",monospace;color:var(--gray)}
+h1,h2,h3{color:var(--dark);text-wrap:balance;line-height:1.32;letter-spacing:-.035em}
+h1{font-size:clamp(2rem,4.3vw,3.4rem);margin:.55em 0 .4em}
+header .trace-lead{font-size:1.13rem;line-height:1.72;margin:0}
+aside{grid-column:1;align-self:start;position:sticky;top:2rem;padding-block:1rem;border-top:1px solid var(--lightgray)}
+aside nav{display:grid;gap:.75rem;margin:1rem 0}
+aside nav a{font-size:.85rem;color:var(--gray);line-height:1.5;text-decoration:none}
+aside nav a:hover{color:var(--dark);text-decoration:underline}
+summary,label,button{cursor:pointer}
+article{grid-column:2;min-width:0;padding:0 0 5rem}
+article h2{font-size:1.4rem;line-height:1.72;margin:2.4rem 0 1rem;padding-top:.2rem;letter-spacing:normal}
+
+h3{font-size:1.15rem;margin:2.4rem 0 .65rem}
+article{font-size:16.5px;line-height:1.72}article p{margin:1.05rem 0;line-height:1.6rem}
+a{color:var(--secondary);text-underline-offset:.2em}
+figure{margin:2rem 0}
+img{display:block;width:100%;height:auto}
+figcaption{font-size:.9rem;color:var(--gray);margin:.7rem 0 0;line-height:1.6}
+code{font: .92em Consolas,monospace}
+pre{background:var(--lightgray);padding:1rem;overflow:auto;line-height:1.55}
+article p code{color:var(--dark)}
+#only{accent-color:var(--secondary)}
+.grid:has(#only:checked) article>:not(figure){display:none}
+.grid:has(#only:checked) aside nav{display:none}
+@media(max-width:57rem){.grid{display:block}.mast{padding-block:.75rem}aside{position:static;margin-bottom:1.5rem;padding:.75rem 0;border-block:1px solid var(--lightgray)}header{padding-block:2.2rem 1.5rem}aside nav{margin:.75rem 0}aside:has(details:not([open])) label{display:inline-block}aside details{margin-bottom:.4rem}}
+@media print{aside,.mast,.trace-controls{display:none!important}.grid{display:block}body{color:#242321;background:white}}
+
+@media(prefers-color-scheme:light){:root{color-scheme:light;--light:#fbfaf8;--lightgray:#dedbd5;--dark:#242321;--darkgray:#4a4845;--gray:#706d68;--secondary:#176b68}}
+article .inkling-story {
+  container-type: inline-size;
+  margin-inline: 0;
+}
+.inkling-stage { display: none; }
+article .inkling-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.inkling-steps li { padding-block: 1rem; }
+.inkling-steps strong, .inkling-steps b { display: block; }
+.inkling-steps strong {
+  color: var(--secondary, #176b68);
+  font-size: .88rem;
+}
+.inkling-steps b {
+  font-size: 1.35rem;
+  line-height: 1.4;
+  margin-block: .35rem .75rem;
+}
+article .inkling-story img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  margin: 0;
+  border: 1px solid var(--lightgray, #dedbd5);
+  border-radius: 0;
+}
+.inkling-steps p { line-height: 1.65; }
+@keyframes inkling-pass-appears {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@supports (animation-timeline: --inkling-second) and (timeline-scope: --inkling-second) {
+  @media screen and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
+    @container (min-width: 39rem) {
+      .inkling-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 1.5rem;
+        timeline-scope: --inkling-second, --inkling-third;
+      }
+      .inkling-stage {
+        display: grid;
+        position: sticky;
+        top: 12vh;
+        align-self: start;
+      }
+      .inkling-stage img { grid-area: 1 / 1; }
+      .inkling-stage img:nth-child(n + 2) {
+        animation: inkling-pass-appears 1s step-end both;
+        animation-range: entry 0% entry 1%;
+      }
+      .inkling-stage img:nth-child(2) { animation-timeline: --inkling-second; }
+      .inkling-stage img:nth-child(3) { animation-timeline: --inkling-third; }
+      article .inkling-steps img { display: none; }
+      .inkling-steps li {
+        box-sizing: border-box;
+        margin: 0;
+        min-height: max(15rem, 36vh);
+        padding-block: 3vh 1rem;
+        view-timeline-inset: 0 50%;
+      }
+      .inkling-steps li:nth-child(2) { view-timeline-name: --inkling-second; }
+      .inkling-steps li:nth-child(3) { view-timeline-name: --inkling-third; }
+    }
+  }
+}
+@media print {
+  .inkling-story { break-inside: auto; }
+  .inkling-steps li { break-inside: avoid; }
+  article .inkling-steps img { width: 55%; }
+}
+
+/* Keep the diagram, its controls and its caption in separate rows. */
+article .forward-movie {
+  margin-inline: 0;
+}
+.forward-movie .trace-frame {
+  overflow: hidden;
+  background: #171918;
+}
+article .forward-movie video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+}
+.forward-movie.enhanced .trace-frame {
+  aspect-ratio: 800 / 586;
+}
+.trace-controls:not([hidden]) {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: .4rem .85rem;
+  border: 1px solid var(--lightgray, #353a38);
+}
+.trace-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-width: 7rem;
+  min-height: 2.75rem;
+  padding: .4rem .8rem;
+  border: 1px solid var(--secondary, #67c2bc);
+  border-radius: .4rem;
+  color: var(--secondary, #67c2bc);
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.trace-controls button:hover,
+.trace-controls button:focus-visible {
+  background: var(--secondary, #67c2bc);
+  color: var(--light, #171918);
+}
+.trace-controls button:focus-visible {
+  outline: 2px solid var(--secondary, #67c2bc);
+  outline-offset: 2px;
+}
+.trace-controls button svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: currentColor;
+}
+.trace-controls .trace-pause,
+.trace-controls button[data-playing="true"] .trace-play { display: none; }
+.trace-controls button[data-playing="true"] .trace-pause { display: block; }
+.trace-controls input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--secondary, #67c2bc);
+}
+.forward-movie figcaption {
+  margin-block: .75rem 1.75rem;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+/* Match the reading layout and table spacing used by the other articles. */
+.inkling-article .lookup-variables {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+.lookup-variables th,
+.lookup-variables td {
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.lookup-variables thead th { border-bottom: 2px solid var(--gray); }
+.lookup-variables tbody th,
+.lookup-variables td { border-bottom: 1px solid var(--lightgray); }
+.lookup-variables th:first-child { white-space: nowrap; }
+
+article .gpt2-overview {
+  margin: 1rem 0;
+}
+article .gpt2-overview img {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  margin: 0;
+}
+
+/* Let wide illustrations share the viewport with the paragraph they explain. */
+article .forward-movie { max-width: 36rem; }
+.pass-choice { display: none; }
+@supports selector(:has(input:checked)) {
+  @media screen {
+    @container (max-width: 38.99rem) {
+      .pass-choice {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .pass-choice legend { margin-bottom: .5rem; }
+      .pass-choice label {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        min-height: 2.75rem;
+        padding-inline: .55rem;
+        border: 1px solid var(--lightgray);
+        border-radius: .4rem;
+        cursor: pointer;
+      }
+      .pass-choice input { margin: 0; accent-color: var(--secondary); }
+      .pass-choice label:has(:checked) { border-color: var(--secondary); }
+      .inkling-layout:has(.pass-choice :checked) .inkling-steps li { display: none; }
+      .inkling-layout:has(input[value="1"]:checked) .inkling-steps li:nth-child(1),
+      .inkling-layout:has(input[value="2"]:checked) .inkling-steps li:nth-child(2),
+      .inkling-layout:has(input[value="3"]:checked) .inkling-steps li:nth-child(3) { display: block; }
+      .inkling-steps strong { display: none; }
+      .inkling-steps li { padding-bottom: 0; }
+    }
+  }
+}
+article .layer-comparison,
+article .calendar-results { margin: 1.5rem 0; }
+.layer-comparison dl,
+.calendar-results dl {
+  max-width: 36rem;
+  margin: 0;
+  padding: .75rem 0;
+  border-block: 1px solid var(--lightgray);
+}
+.layer-comparison dt { font-size: .92rem; }
+.layer-comparison dt:not(:first-child) { margin-top: .75rem; }
+.layer-comparison dd, .calendar-results dd { margin: 0; }
+.layer-comparison strong { color: var(--secondary); }
+.calendar-results dl > div {
+  display: grid;
+  grid-template-columns: max-content minmax(0,1fr);
+  align-items: baseline;
+  gap: 1rem;
+}
+.calendar-results dl > div + div { margin-top: .5rem; }
+.calendar-results .reasoning-bar {
+  display: block;
+  height: .4rem;
+  background: var(--secondary);
+}
+.calendar-results .short { width: 41.24%; }
+
+.mast a{color:inherit;text-decoration:none}.mast a:hover{text-decoration:underline}
+</style><meta content="풀이를 한 줄 더 쓰면 모델은 왜 더 계산할 수 있을까? GPT-2의 다음 토큰 예측에서 출발해 Inkling 2 Mini가 계산을 토큰 안으로 옮기는 과정과 그 효과를 살펴본다." name="description"/><meta content="루프 트랜스포머는 왜 같은 층을 다시 쓸까?" property="og:title"/><meta content="풀이를 한 줄 더 쓰면 모델은 왜 더 계산할 수 있을까? GPT-2의 다음 토큰 예측에서 출발해 Inkling 2 Mini가 계산을 토큰 안으로 옮기는 과정과 그 효과를 살펴본다." property="og:description"/><meta content="https://sunjae-k.github.io/inkling-loop-economics" property="og:url"/><meta content="article" property="og:type"/><meta content="2026-11-29T00:00:00+09:00" property="article:published_time"/><link href="https://sunjae-k.github.io/inkling-loop-economics" rel="canonical"/><link href="./favicon.ico" rel="icon"/></head>
+<body><div class="mast"><div class="wrap"><a href="/">Sunjae Blog</a></div></div><main class="wrap grid">
+<header><div class="meta">모델 아키텍처 · 2026.11.29</div><h1>루프 트랜스포머는 왜 같은 층을 다시 쓸까?</h1></header>
+<aside><details id="contents"><summary>목차</summary><nav aria-label="목차"><a href="#section-1">트랜스포머가 다음 토큰 하나를 고르기까지</a><a href="#section-2">풀이를 한 줄 쓰면 다음 계산이 달라져요</a><a href="#section-3">Inkling은 24개 층으로 어떻게 48단계를 만들까?</a><a href="#section-4">통과 횟수를 늘리면 더 긴 조회 사슬을 풀 수 있을까?</a><a href="#section-5">다시 달력 문제로 돌아가면</a><a href="#section-6">더 오래 계산하고도 더 빨리 답할 수 있는 조건</a></nav></details><label><input id="only" type="checkbox"/> 그림만 보기</label></aside>
+<article class="inkling-article"><p>지난 글에서는 작은 모델을 여러 번 돌리면 요청 하나를 끝내는 비용이 줄어드는지 살펴봤습니다. 이번에는 그보다 한 단계 앞의 질문을 보려고 해요. 같은 층을 한 번 더 지나면 모델은 그 시간에 무엇을 계산할 수 있을까요? <a href="https://sunjae-k.github.io/looped-transformer-cost">지난 글</a></p>
+<p>Thinking Machines Lab이 공개한 달력 문제에서 같은 연구 모델은 두 번 모두 금요일을 맞혔습니다. 한 풀이는 582토큰이었고, 다른 풀이는 240토큰이었어요. 짧게 쓴 쪽이 오히려 토큰 하나를 고르기 전에 더 많이 계산했습니다. 이 차이는 모델이 다음 단어를 고르는 과정에서 시작됩니다.</p>
+<h2 id="section-1">트랜스포머가 다음 토큰 하나를 고르기까지</h2>
+<p>GPT-2 Small에 <code>The capital of France is</code>를 넣으면 입력은 다섯 토큰이 됩니다. 마지막 <code> is</code> 뒤에 올 말을 고르려면, 이 자리에 앞서 나온 프랑스와 수도에 관한 정보가 모여야 합니다. 트랜스포머는 각 토큰을 숫자 벡터로 바꾼 뒤, 여러 블록을 거치며 이 벡터를 고쳐 씁니다.</p>
+<figure class="gpt2-overview">
+<img alt="GPT-2 Small은 다섯 토큰을 서로 다른 블록 12개에 통과시킨 뒤 마지막 is 위치에서 다음 토큰을 예측한다." height="174" src="./assets/inkling-loop-economics/gpt2-forward-map.svg" width="352"/>
+<figcaption>그림 1. 블록을 지나는 동안 바뀌는 것은 다섯 자리의 벡터입니다. 다음 토큰을 골라 붙여야 여섯 번째 자리가 생겨요. ·는 공백입니다. <a href="https://github.com/openai/gpt-2/blob/master/src/model.py#L139-L157">GPT-2 구현</a></figcaption>
+</figure>
+<p>블록 안에서 <strong>자기 어텐션</strong>은 각 자리가 자기 위치까지의 문맥에서 정보를 모으게 합니다. 이어서 <strong>MLP</strong>라는 작은 신경망이 모인 정보를 자리마다 변환합니다. 각 연산의 결과는 원래 벡터에 더해집니다. 그래서 다음 블록은 앞 블록이 갱신한 표현에서 출발합니다. <a href="https://github.com/openai/gpt-2/blob/master/src/model.py#L104-L118">GPT-2 블록 구현</a></p>
+<p>GPT-2 Small에서는 열두 번째 블록 뒤에 출력층이 옵니다. 이 예에서 다음 토큰 후보 1위는 <code> the</code>(8.46%)였습니다. 이 후보를 고르면 입력은 <code>The capital of France is the</code>가 됩니다. 이제 새로 붙은 <code> the</code> 자리의 벡터가 다시 열두 블록을 지나고, 그 결과로 다음 토큰을 고릅니다. 이전 자리의 키와 값을 캐시해 두어도 새 자리에서 거칠 층의 수는 그대로예요.</p>
+<figure class="forward-movie">
+<div class="trace-frame">
+<video aria-label="GPT-2 Small의 실제 입력, 어텐션, 잔차 연결, 다음 토큰 확률과 Inkling의 반복 경로를 보여주는 31초 영상" controls="" height="1872" playsinline="" poster="./assets/inkling-loop-economics/forward-trace-poster.png" preload="metadata" src="./assets/inkling-loop-economics/forward-trace.mp4" width="1920"></video>
+</div>
+<div class="trace-controls" hidden=""><button type="button"><svg aria-hidden="true" viewbox="0 0 16 16"><path class="trace-play" d="M3 1.5 14 8 3 14.5Z"></path><path class="trace-pause" d="M2 2h4v12H2zm8 0h4v12h-4z"></path></svg><span>재생</span></button><input aria-label="애니메이션 재생 위치" disabled="" max="31" min="0" step="0.1" type="range" value="0"/></div>
+<figcaption>그림 2. 마지막 is 위치가 앞의 토큰을 읽는 과정입니다. 화면의 백분율은 첫 블록의 한 헤드가 각 위치에 준 어텐션 가중치입니다.</figcaption>
+</figure>
+<details><summary>GPT-2 측정 조건</summary>
+<p>GPT-2 Small 공개 체크포인트를 CPU float32, 배치 1로 실행했다. 입력 토큰 ID는 [464, 3139, 286, 4881, 318]이다. 첫 블록 0번 헤드의 마지막 행과 마지막 위치의 출력 분포를 샘플링 전에 읽었다. <a href="https://huggingface.co/openai-community/gpt2/blob/main/config.json">모델 설정</a></p>
+</details>
+<h2 id="section-2">풀이를 한 줄 쓰면 다음 계산이 달라져요</h2>
+<p>달력 문제에서 모델이 먼저 ‘두 날짜의 차이는 80일’이라고 썼다고 해 볼게요. 이제 80일은 입력 문맥의 일부입니다. 다음 단계에서는 두 날짜를 다시 세는 대신 80을 7로 나눈 나머지를 구할 수 있어요. 이렇게 중간 결과를 텍스트로 남기며 푸는 방식을 <em>chain of thought</em>(CoT)라고 합니다. <a href="https://arxiv.org/abs/2201.11903">Chain-of-Thought Prompting 논문</a></p>
+<p>여기에는 계산상의 이점도 있습니다. 모델이 ‘80일’이라는 표현을 구성하는 토큰을 하나씩 쓸 때마다, 새 위치의 벡터는 다시 모델의 모든 층을 지납니다. 풀이를 한 줄 쓰면 이미 구한 값이 남고, 그 값을 이어서 처리할 기회도 생기는 거죠.</p>
+<p>층을 더 쌓아도 계산 단계를 늘릴 수 있습니다. 다만 층마다 새 가중치를 저장해야 해요. 풀이를 길게 쓰는 쪽은 기존 가중치를 쓸 수 있지만, 다음 토큰을 고르려면 앞 토큰의 생성이 끝나야 합니다.</p>
+<p>그렇다면 중간 결과를 단어로 적기 전에, 방금 만든 벡터를 같은 층에 한 번 더 건네면 어떨까요? Inkling은 바로 그 자리에 루프를 넣었습니다. <a href="https://youtu.be/TPtfyKEAk6c?t=200">영상의 설계 비교</a></p>
+<h2 id="section-3">Inkling은 24개 층으로 어떻게 48단계를 만들까?</h2>
+<p>같은 변환을 반복해 표현을 갱신하는 아이디어는 2018년 Universal Transformer에서도 볼 수 있습니다. Inkling 2 Mini에서 눈여겨볼 부분은 <strong>모델 가운데만 반복한다</strong>는 점입니다. 텍스트 디코더는 6층짜리 블록 네 개로 이루어져 있습니다. 첫 블록을 지나 가운데 두 블록을 한 쌍으로 세 번 실행하고, 마지막 블록을 거쳐 다음 토큰을 예측합니다. <a href="https://arxiv.org/abs/1807.03819">Universal Transformers</a> · <a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json">Inkling 모델 설정</a></p>
+<figure class="layer-comparison">
+<dl><dt>저장한 층</dt><dd>앞 6층 + <strong>가운데 12층</strong> + 뒤 6층</dd>
+<dt>토큰 하나를 예측할 때</dt><dd>앞 6층 + <strong>가운데 12층 × 3회</strong> + 뒤 6층</dd></dl>
+<figcaption>그림 3. 저장한 층은 24개, 실행하는 층 연산은 48번입니다. 세 번 모두 같은 가운데 12층을 씁니다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#looping-design">공식 구조도</a></figcaption>
+</figure>
+<p>가운데 두 블록의 가중치는 한 벌입니다. 이를 세 번 쓰면 각 층을 한 번씩 지날 때보다 24번의 층 연산이 추가됩니다. 서로 다른 48층을 쌓을 때와 실행 단계 수가 같아도, 여기서는 세 통과가 같은 변환을 사용합니다.</p>
+<p>가운데 12층에 똑같은 입력을 세 번 보낸다면 첫 결과를 세 번 얻을 뿐입니다. Inkling에서는 두 번째 통과의 <strong>입력</strong>이 달라집니다. 매번 앞 6층의 출력을 받고, 두 번째부터는 직전 통과가 남긴 중간 결과도 읽습니다. 가운데 12층은 6층짜리 블록 두 개로 나뉘는데, 이 두 블록이 다음 통과로 건네는 출력을 연구진은 <em>메시지</em>라고 부릅니다.</p>
+<figure class="inkling-story" id="inkling-passes">
+<div class="inkling-layout">
+<div aria-hidden="true" class="inkling-stage">
+<img alt="첫 번째 통과. 첫 메시지 h₁ 생성." height="432" src="./assets/inkling-loop-economics/02-pass-1.svg" width="440"/>
+<img alt="두 번째 통과. h₁을 받아 h₂ 생성." height="432" src="./assets/inkling-loop-economics/02-pass-2.svg" width="440"/>
+<img alt="세 번째 통과. h₂를 받아 h₃ 생성." height="432" src="./assets/inkling-loop-economics/02-pass-3.svg" width="440"/>
+</div>
+<fieldset class="pass-choice"><legend>가운데 12층의 통과 단계</legend>
+<label><input checked="" name="inkling-pass" type="radio" value="1"/>1회차</label>
+<label><input name="inkling-pass" type="radio" value="2"/>2회차</label>
+<label><input name="inkling-pass" type="radio" value="3"/>3회차</label></fieldset><ol class="inkling-steps">
+<li><strong>첫 번째 통과</strong><b>앞 6층이 문맥을 준비한다</b><img alt="첫 번째 통과. 첫 메시지 h₁ 생성." height="432" src="./assets/inkling-loop-economics/02-pass-1.svg" width="440"/><p>가운데 12층은 앞 6층이 보낸 벡터를 받아 첫 통과의 중간 결과 h₁을 남긴다.</p></li>
+<li><strong>두 번째 통과</strong><b>첫 결과가 같은 층으로 돌아온다</b><img alt="두 번째 통과. h₁을 받아 h₂ 생성." height="432" src="./assets/inkling-loop-economics/02-pass-2.svg" width="440"/><p>앞 6층의 출력은 그대로 들어간다. 이번에는 첫 메시지 h₁도 함께 받아 같은 가중치로 새 메시지 h₂를 계산한다.</p></li>
+<li><strong>세 번째 통과</strong><b>마지막 결과가 출력층으로 간다</b><img alt="세 번째 통과. h₂를 받아 h₃ 생성." height="432" src="./assets/inkling-loop-economics/02-pass-3.svg" width="440"/><p>가운데 12층이 h₂를 받아 마지막 메시지 h₃를 만든다. 뒤 6층과 출력층을 거치면 다음 토큰 후보마다 점수가 나온다.</p></li>
+</ol>
+</div>
+<figcaption>그림 4. 세 장면에서 가운데 12층의 가중치 W는 한 벌입니다. h₁, h₂, h₃는 각 통과가 남긴 중간 결과를 묶어 표시한 값이다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#looping-design">공식 구조도</a></figcaption>
+</figure>
+<pre><code class="language-python">context = front(x)
+message = None
+for _ in range(3):
+    message = middle(
+        context, message
+    )
+hidden = back(message)
+scores = head(hidden[-1])
+</code></pre>
+<p>위 의사코드는 두 가운데 블록의 출력을 <code>message</code> 하나로 묶어 표시합니다. <code>middle</code>은 같은 함수이고 <code>message</code>는 매번 갱신됩니다. 실제 모델은 학습한 게이트로 이전 메시지를 얼마나 반영할지 정합니다. 중간 결과는 벡터로 건네므로 통과 사이에 단어를 골라 문장에 붙일 필요가 없습니다. 이 구조라면 앞에서 얻은 단서를 다음 계산에 곧바로 쓸 수 있습니다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#looping-design">메시지와 게이트의 구조</a></p>
+<p>왜 하필 가운데일까요? 연구진은 같은 학습 연산량으로 마지막 12층을 세 번 도는 설계도 시험했습니다. 토큰당 층 연산 수는 양쪽 모두 48번이었습니다. 28개 평가 중 27개에서 가운데를 반복한 쪽의 정확도 개선 폭이 더 컸습니다. 적어도 이 모델에서는 <strong>어디에 추가 계산을 쓰느냐</strong>도 결과를 바꿨습니다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#looping-design">반복 위치 비교 실험</a></p>
+<h2 id="section-4">통과 횟수를 늘리면 더 긴 조회 사슬을 풀 수 있을까?</h2>
+<p>배포판 Inkling 2 Mini에서는 모든 토큰이 가운데 층을 세 번 지납니다. 반복 횟수의 효과를 따로 측정하기 위해 연구진은 <strong>TML-d24-varloop-research</strong>라는 가변 루프 모델을 훈련했습니다. 아래 결과들은 이 모델의 동일한 체크포인트에서 얻었습니다.</p>
+<p>중간 학습 후반에는 1~5회 통과를 서로 다른 빈도로 샘플링했고, 후속 학습은 3회로 고정했습니다. 따라서 1회와 3회 성능의 차이는 이 체크포인트의 추론 깊이를 바꾼 결과로 읽어야 합니다. <a href="https://thinkingmachines.ai/model-card/tml-d24-varloop-research/">연구 모델 카드의 학습 조건</a></p>
+<p><strong>N-Hop Lookup</strong>은 입력으로 주어진 표를 연달아 조회하는 과제입니다. 두 번 조회하는 문항의 정답은 <code>T₂[T₁[key]]</code>로 쓸 수 있습니다. 안쪽 조회가 반환한 값이 바깥 조회의 키가 됩니다. 답에 필요한 항목은 모두 입력에 있으므로, 외운 사실의 양에 기대지 않고도 여러 단계를 연결하는 능력을 시험할 수 있습니다. <a href="https://arxiv.org/html/2606.07157v4">Think Fast 논문의 과제 정의</a></p>
+<figure>
+<table aria-label="N-Hop Lookup에서 과제 난도와 모델 계산량을 바꾸는 두 변수" class="lookup-variables"><thead><tr><th scope="col">변수</th><th scope="col">실험에서의 의미</th></tr></thead><tbody><tr><th scope="row">조회 수 N</th><td>정답까지 이어야 하는 조회의 개수. 문항의 난도를 나누는 기준이다.</td></tr><tr><th scope="row">통과 수 P</th><td>다음 토큰을 쓰기 전에 가운데 층을 지나는 횟수. 같은 문항을 1·2·3·5·10회 설정에서 평가한다.</td></tr></tbody></table>
+<figcaption>그림 5. 중간 풀이 없이 보기 다섯 개 중 하나를 고릅니다. 긴 조회 사슬에서는 통과 횟수를 10회까지 늘렸을 때도 정답률이 개선됐습니다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#no-cot-capabilities">원문의 N-Hop Lookup 그래프</a></figcaption>
+</figure>
+<p>통과 횟수를 늘리자 모델은 더 긴 조회 사슬에서도 정답을 찾아냈습니다. 특히 이 과제에서는 학습 때 경험한 최대 5회를 넘어 <strong>추론 때 10회까지</strong> 반복해도 개선이 이어졌습니다. 이는 중간 값을 텍스트로 적지 않고도 추가 계산을 활용할 수 있음을 보여줍니다. 개별 통과에서 어떤 조회를 수행했는지는 정답률만으로 식별할 수 없습니다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#no-cot-capabilities">연구진의 순차 조회 실험</a></p>
+<p>효과의 크기는 과제에 따라 달랐습니다. Think Fast의 여러 과제를 합쳐 보면, 모델 정답률이 50%에 이르는 난도는 1회에서 <strong>사람이 약 16초에 푸는 문제</strong>, 3회에서 <strong>약 37초에 푸는 문제</strong>였습니다. 이후에는 거의 달라지지 않았습니다.</p>
+<p>별도로 중간 풀이를 허용한 평가에서도, SimpleQA Verified처럼 외부 자료 없이 사실을 회상하는 문항은 통과 횟수에 덜 민감했습니다. N-Hop에서 보인 10회까지의 개선을 모든 추론 문제에 적용하기 어려운 이유입니다. <a href="https://arxiv.org/abs/2606.07157">Think Fast 지표의 정의</a> · <a href="https://thinkingmachines.ai/news/inkling-2-mini/#no-cot-capabilities">Inkling 평가 결과</a></p>
+<h2 id="section-5">다시 달력 문제로 돌아가면</h2>
+<p>조회 실험은 중간 풀이를 쓸 수 없게 해서 내부 계산의 효과를 살폈습니다. 처음의 달력 문제에서는 같은 연구 모델이 중간 풀이를 자유롭게 쓸 수 있었습니다. 질문은 ‘평년의 3월 1일이 화요일이면 5월 20일은 무슨 요일인가?’였습니다. 두 출력 모두 날짜 차이를 80일로 구했습니다. 차이는 그다음 줄에 있습니다.</p>
+<p>1회 통과 설정은 80을 7로 나눈 나머지를 5라고 쓴 뒤 계산을 되짚었습니다. 7 × 11 = 77을 확인하고 나서야 나머지를 3으로 고쳤습니다. 5회 통과 설정은 곧바로 나머지 3을 쓰고, 화요일에서 사흘 뒤가 금요일인지 확인했습니다. 긴 풀이의 일부는 한 번 잘못 적은 값을 바로잡는 데 쓰였습니다.</p>
+<figure class="calendar-results">
+<dl><div><dt>1회 통과</dt><dd><strong>582</strong>토큰<span aria-hidden="true" class="reasoning-bar full"></span></dd></div>
+<div><dt>5회 통과</dt><dd><strong>240</strong>토큰<span aria-hidden="true" class="reasoning-bar short"></span></dd></div></dl>
+<figcaption>그림 6. 같은 달력 문제를 두 번 모두 맞혔습니다. 1회 설정의 풀이에는 잘못 구한 나머지를 다시 계산하는 과정이 남아 있습니다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#cot-monitorability">두 설정의 실제 출력</a> · <a href="https://youtu.be/TPtfyKEAk6c?t=542">영상의 비교</a></figcaption>
+</figure>
+<p>달력 한 문항에서 본 차이가 다른 문제에도 나타났을까요? 과학 질의 벤치마크 GPQA Diamond에서 연구진은 <strong>1~5회 설정이 모두 맞힌 문항</strong>만 골랐습니다. 평균 추론 길이는 1회에서 3,703토큰, 3회에서 1,731토큰, 5회에서 1,661토큰이었습니다. 특히 1회에서 3회로 바꿀 때 약 53% 줄었습니다.</p>
+<p>이때 문장당 단어 수는 8.9개에서 8.7개로 비슷했고, ‘wait’처럼 망설임을 나타내는 표현은 풀이당 평균 9.7개에서 3.9개로 줄었습니다. 무엇을 덜 썼는지 짐작하게 해 주는 관찰입니다. 각 루프 안에서 어떤 산술 단계를 수행했는지까지 이 출력에서 읽어낼 수는 없습니다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#cot-monitorability">GPQA Diamond 비교표와 달력 풀이</a></p>
+<p>여기에는 추론 과정을 점검하는 사람의 질문도 남습니다. ‘나머지는 5’라고 썼다가 고치면 독자는 오류와 정정을 모두 볼 수 있습니다. 중간 결과를 벡터로만 넘기면 풀이 텍스트에는 그 흔적이 없습니다. 연구진은 이 때문에 루프가 늘수록 감시가 어려워지는지도 평가했습니다. 이번 규모의 모델과 평가에서는 통과 횟수가 늘면서 감시 성능이 일관되게 악화되는 경향을 찾지 못했습니다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#agentic-monitorability">연구진의 모니터링 실험</a></p>
+<h2 id="section-6">더 오래 계산하고도 더 빨리 답할 수 있는 조건</h2>
+<p>노트북에 모델을 올릴 때와 답 한 건을 기다릴 때는 세는 대상이 다릅니다. 모델을 올릴 때는 저장할 가중치의 크기가 중요합니다. Inkling은 가운데 층을 세 번 호출해도 그 가중치를 한 벌만 저장합니다. 실제 배포 크기에는 가중치 양자화와 전문가 수를 줄인 설계도 기여했습니다.</p>
+<p>답을 기다릴 때는 <strong>끝까지 생성한 토큰 수와 토큰당 시간</strong>이 함께 작용합니다. 가운데 층을 더 돌면 한 토큰의 계산은 늘지만, 달력 예시처럼 풀이를 되짚는 토큰이 줄면 요청 전체는 더 일찍 끝날 수 있습니다. 실제 서비스 요금까지 판단하려면 같은 품질의 답 한 건에 적용되는 과금량과 단가가 필요합니다. <a href="https://thinkingmachines.ai/news/inkling-2-mini/#architecture-and-training">Inkling의 아키텍처와 양자화</a> · <a href="https://sunjae-k.github.io/looped-transformer-cost">지난 글의 서빙 비용 분석</a></p>
+<p>저장할 수 있는 가중치에 한계가 있고 앞 단계의 결과를 여러 번 가공해야 한다면 루프를 고려할 만합니다. 배포판 Mini는 간단한 사실 질문에서도 똑같이 세 번 돕니다. 같은 연산을 더 해 볼 기회가 긴 조회 사슬에서는 정답으로, 달력 문제에서는 더 짧은 풀이로 이어졌습니다. <strong>루프가 주는 선택은 답을 한 토큰 더 쓰기 전에, 방금 얻은 결과로 한 단계 더 계산하는 것입니다.</strong></p>
+<details><summary>구현 메모 · 한 번의 통과에서 사용하는 전문가 가중치</summary>
+<p>Inkling의 MLP 부분은 여러 전문가 신경망으로 구성된다(MoE). 각 층에서 라우터는 현재 토큰에 사용할 전문가를 128개 중 8개 고른다. 한 층에 도착했을 때 어느 가중치를 읽는지에 관한 선택이다.</p>
+<figure><img alt="전문가 128개 중 8개를 고르는 예시와 반복 통과에 따른 가중치 사용량" height="874" src="./assets/inkling-loop-economics/03-weights.png" width="1480"/><figcaption>그림 7. 전체 파라미터는 264억 개다. 한 번씩 통과하면 약 34억 개가 활성화되고, 가운데 층의 반복 사용까지 세면 토큰당 약 54억 개의 가중치 사용에 해당한다. <a href="https://thinkingmachines.ai/model-card/inkling-2-mini/">모델 카드</a></figcaption></figure>
+</details>
+</article></main><script>function bindForwardMovie() {
+  for (const figure of document.querySelectorAll("figure.forward-movie")) {
+    const video = figure.querySelector("video")
+    const controls = figure.querySelector(".trace-controls")
+    if (!video || !controls || controls.dataset.ready) continue
+    const button = controls.querySelector("button")
+    const label = button.querySelector("span")
+    const seek = controls.querySelector('input[type="range"]')
+    const sync = () => {
+      button.dataset.playing = String(!video.paused && !video.ended)
+      label.textContent = video.ended ? "다시 재생" : video.paused ? "재생" : "일시 정지"
+      if (Number.isFinite(video.duration)) {
+        seek.disabled = false
+        seek.max = String(video.duration)
+        seek.value = String(video.currentTime)
+        seek.setAttribute("aria-valuetext", Math.floor(video.currentTime) + "초")
+      }
+    }
+    button.addEventListener("click", async () => {
+      if (!video.paused) return video.pause()
+      if (video.ended) video.currentTime = 0
+      try {
+        await video.play()
+      } catch {
+        video.controls = true
+        figure.classList.remove("enhanced")
+        controls.hidden = true
+      }
+    })
+    seek.addEventListener("input", () => { video.currentTime = Number(seek.value) })
+    for (const event of ["timeupdate", "loadedmetadata", "play", "pause", "ended"]) {
+      video.addEventListener(event, sync)
+    }
+    controls.dataset.ready = "true"
+    controls.hidden = false
+    video.controls = false
+    figure.classList.add("enhanced")
+    sync()
+  }
+}
+document.addEventListener("nav", bindForwardMovie)
+bindForwardMovie()
+
+const desktop=matchMedia('(min-width:57.01rem)');const layOut=()=>document.querySelector('#contents').open=desktop.matches;desktop.addEventListener('change',layOut);layOut();
+</script></body></html>

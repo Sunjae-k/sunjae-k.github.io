@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 174" role="img" aria-labelledby="title desc">
+  <title id="title">GPT-2 Small의 다음 토큰 예측</title>
+  <desc id="desc">다섯 입력 토큰이 벡터가 되어 서로 다른 블록 12개를 지난다. 마지막 is 위치에서 예측한 다음 토큰 1위는 공백을 포함한 the다.</desc>
+  <style>
+    text { font: 18px "Noto Sans KR", "Malgun Gothic", sans-serif; fill: #f1f3f1 }
+    .label { fill: #89ded8; font-weight: 700 }
+    .detail { fill: #d3d7d4; font-size: 17px }
+    .arrow { stroke: #89ded8; stroke-width: 1.8; fill: none }
+  </style>
+  <rect width="352" height="174" rx="6" fill="#171918"/>
+  <text x="16" y="30" class="label">입력</text>
+  <text x="74" y="30">The capital of France is</text>
+  <path class="arrow" d="M31 38v13m-4-4 4 4 4-4"/>
+  <rect x="12" y="57" width="328" height="60" rx="5" fill="#263833" stroke="#89ded8"/>
+  <text x="23" y="81" class="label">서로 다른 블록 12개</text>
+  <text x="23" y="105" class="detail">각 블록에서 어텐션 → MLP</text>
+  <path class="arrow" d="M31 122v13m-4-4 4 4 4-4"/>
+  <text x="16" y="159" class="label">출력</text>
+  <text x="74" y="159">마지막 is 위치 → 다음 토큰  ·the</text>
+</svg>

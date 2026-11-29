@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 432" font-family="Pretendard, Malgun Gothic, sans-serif"><title>두 번째 통과 · h₁을 받아 h₂ 생성</title><defs><marker id="on" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3L0 6Z" fill="#176b68"/></marker><marker id="off" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3L0 6Z" fill="#dedbd5"/></marker></defs>
+<rect width="440" height="432" fill="#fbfaf8"/>
+<text x="18" y="32" text-anchor="start" font-size="16" font-weight="600" fill="#706d68">Inkling 2 Mini</text>
+<text x="422" y="32" text-anchor="end" font-size="18" font-weight="700" fill="#176b68">2 / 3</text>
+<path d="M18 45H422" stroke="#dedbd5"/>
+<rect x="38" y="64" width="224" height="44" rx="6" stroke="#706d68" stroke-width="2" fill="#fbfaf8"/>
+<text x="150" y="92" text-anchor="middle" font-size="17" font-weight="500" fill="#242321">앞 6층 · 입력 문맥</text>
+<path d="M150 108V155" stroke="#176b68" stroke-width="3" fill="none" marker-end="url(#on)"/>
+<rect x="24" y="160" width="252" height="111" rx="6" stroke="#176b68" stroke-width="2" fill="#fbfaf8"/>
+<text x="150" y="185" text-anchor="middle" font-size="16" font-weight="700" fill="#176b68">가운데 12층 · 공유 가중치 W</text>
+<rect x="39" y="201" width="91" height="49" rx="6" stroke="#706d68" stroke-width="2" fill="#fbfaf8"/>
+<text x="84" y="232" text-anchor="middle" font-size="17" font-weight="500" fill="#242321">7–12층</text>
+<path d="M132 225H165" stroke="#176b68" stroke-width="3" fill="none" marker-end="url(#on)"/>
+<rect x="170" y="201" width="91" height="49" rx="6" stroke="#706d68" stroke-width="2" fill="#fbfaf8"/>
+<text x="215" y="232" text-anchor="middle" font-size="17" font-weight="500" fill="#242321">13–18층</text>
+<path d="M277 226H334V136H165" stroke="#176b68" stroke-width="3" fill="none" marker-end="url(#on)"/>
+<text x="340" y="183" text-anchor="start" font-size="15" font-weight="500" fill="#706d68">이전 값</text>
+<text x="340" y="207" text-anchor="start" font-size="20" font-weight="700" fill="#176b68">h₁</text>
+<text x="26" y="298" text-anchor="start" font-size="17" font-weight="650" fill="#176b68">h₁을 받아 h₂ 생성</text>
+<path d="M215 272V316" stroke="#dedbd5" stroke-width="2" fill="none" marker-end="url(#off)"/>
+<rect x="39" y="320" width="223" height="43" rx="6" stroke="#dedbd5" stroke-width="2" fill="#fbfaf8"/>
+<text x="150" y="348" text-anchor="middle" font-size="17" font-weight="500" fill="#706d68">뒤 6층 · 출력층</text>
+<path d="M150 363V383" stroke="#dedbd5" stroke-width="2" fill="none" marker-end="url(#off)"/>
+<text x="150" y="411" text-anchor="middle" font-size="19" font-weight="700" fill="#706d68">다음 토큰의 점수</text>
+</svg>
