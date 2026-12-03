@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://sunjae-k.github.io/</loc></url>
+  <url><loc>https://sunjae-k.github.io/cellgemma-cell-response</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://sunjae-k.github.io/inkling-loop-economics</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://sunjae-k.github.io/qwen4-architecture-reading</loc><lastmod>2026-11-18</lastmod></url>
   <url><loc>https://sunjae-k.github.io/looped-transformer-cost</loc><lastmod>2026-10-12</lastmod></url>
@@ -37,5 +38,5 @@
   <url><loc>https://sunjae-k.github.io/local-first-small-models</loc><lastmod>2026-06-04</lastmod></url>
   <url><loc>https://sunjae-k.github.io/rag-is-document-operations</loc><lastmod>2026-06-25</lastmod></url>
   <url><loc>https://sunjae-k.github.io/source-policy</loc><lastmod>2026-06-15</lastmod></url>
-  <url><loc>https://sunjae-k.github.io/topics</loc><lastmod>2026-11-18</lastmod></url>
+  <url><loc>https://sunjae-k.github.io/topics</loc><lastmod>2026-12-03</lastmod></url>
 </urlset>
