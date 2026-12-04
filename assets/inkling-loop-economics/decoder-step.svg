@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 376" font-family="Pretendard, Malgun Gothic, sans-serif" fill="#242321">
+  <title>디코더 트랜스포머가 다음 토큰 하나를 예측하는 경로</title>
+  <desc>입력 토큰을 벡터로 바꾼다. 각 층의 자기 어텐션이 앞선 위치의 정보를 모으고 피드포워드 신경망이 각 위치의 벡터를 변환한다. 마지막 위치의 벡터로 다음 토큰의 점수를 구한다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#176b68"/></marker>
+  </defs>
+  <rect width="480" height="376" fill="#fbfaf8"/>
+  <g text-anchor="middle">
+    <text x="240" y="39" font-size="23" font-weight="700">“오늘은 화요일이다. 내일은 …”</text>
+    <text x="240" y="72" font-size="18">입력 토큰 → 임베딩 벡터</text>
+    <path d="M240 83v30" stroke="#176b68" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="16" y="121" width="448" height="144" rx="6" fill="none" stroke="#706d68"/>
+    <text x="240" y="150" font-size="16" font-weight="650">트랜스포머 한 층</text>
+    <rect x="29" y="166" width="183" height="79" rx="5" fill="none" stroke="#176b68"/>
+    <text x="120" y="196" font-size="20" font-weight="700" fill="#176b68">자기 어텐션</text>
+    <text x="120" y="224" font-size="16">문맥의 정보를 모은다</text>
+    <path d="M216 205h46" stroke="#176b68" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="268" y="166" width="183" height="79" rx="5" fill="none" stroke="#176b68"/>
+    <text x="360" y="196" font-size="20" font-weight="700" fill="#176b68">피드포워드</text>
+    <text x="360" y="224" font-size="16">위치별 벡터를 바꾼다</text>
+    <path d="M240 266v43" stroke="#176b68" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="258" y="293" text-anchor="start" font-size="16">다음 층들을 거쳐</text>
+    <text x="240" y="338" font-size="20" font-weight="700">마지막 위치의 벡터 → 다음 토큰 점수</text>
+    <text x="240" y="363" font-size="16">하나를 선택해 문맥 끝에 붙인다</text>
+  </g>
+</svg>
