@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>위성영상에서 배를 찾는 AI는 무엇을 계산할까: NVIDIA GeoNeMo 구조 읽기 | Sunjae blog</title><meta name="description" content="NVIDIA GeoNeMo의 항만 튜토리얼을 따라 Sentinel-2 전처리, Clay 임베딩, 벡터 검색, 근거 기록까지 데이터가 흐르는 길을 읽습니다."><link rel="canonical" href="https://sunjae-k.github.io/geonemo-satellite-agent"><meta name="google-site-verification" content="z4Nq-epWJy6nnCYzF9ctaHXmf4rh5X6lsR6QzzjseOg"><meta property="og:site_name" content="Sunjae blog"><meta property="og:type" content="article"><meta property="og:title" content="위성영상에서 배를 찾는 AI는 무엇을 계산할까: NVIDIA GeoNeMo 구조 읽기"><meta property="og:description" content="NVIDIA GeoNeMo의 항만 튜토리얼을 따라 Sentinel-2 전처리, Clay 임베딩, 벡터 검색, 근거 기록까지 데이터가 흐르는 길을 읽습니다."><meta property="og:url" content="https://sunjae-k.github.io/geonemo-satellite-agent"><meta property="og:image" content="https://sunjae-k.github.io/static/og-image.png"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image"><meta property="article:published_time" content="2026-12-04T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-04T00:00:00.000Z"><link rel="icon" href="/static/icon.png"><link rel="alternate" type="application/rss+xml" title="Sunjae blog" href="/index.xml"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"위성영상에서 배를 찾는 AI는 무엇을 계산할까: NVIDIA GeoNeMo 구조 읽기","description":"NVIDIA GeoNeMo의 항만 튜토리얼을 따라 Sentinel-2 전처리, Clay 임베딩, 벡터 검색, 근거 기록까지 데이터가 흐르는 길을 읽습니다.","datePublished":"2026-12-04T00:00:00.000Z","dateModified":"2026-12-04T00:00:00.000Z","inLanguage":"ko-KR","mainEntityOfPage":"https://sunjae-k.github.io/geonemo-satellite-agent","keywords":["GeoNeMo","GeoAI","위성영상","임베딩","AI Agent"],"author":{"@type":"Person","name":"Sunjae Kim","url":"https://github.com/Sunjae-k"},"publisher":{"@type":"Person","name":"Sunjae Kim"}}</script><script>
+      // Apply the saved theme before first paint to avoid a flash.
+      ;(() => {
+        const saved = localStorage.getItem("theme")
+        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.dataset.theme = dark ? "dark" : "light"
+      })()
+    </script><link rel="stylesheet" href="/_astro/_slug_.Do6cgC4_.css"><link rel="stylesheet" href="/_astro/Base.D3_JT-_g.css"></head><body><a class="skip" href="#main">본문으로 건너뛰기</a><header class="site-header"><div class="site-header__inner"><a class="site-name" href="/">Sunjae blog</a><nav class="site-nav" aria-label="주요 메뉴"><a href="/topics">Topics</a><button class="icon-btn" type="button" data-search-open aria-label="검색 (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button><button class="icon-btn" type="button" data-theme-toggle aria-label="밝은/어두운 화면 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg></button></nav></div></header><main id="main"><article class="article"><header class="article__head"><p class="article__topics"><a class="topic-chip" href="/topics#model-architecture" style="--topic:#5f9ea0">Model</a><a class="topic-chip" href="/topics#urban--spatial-ai" style="--topic:#c4715a">Urban AI</a></p><h1>위성영상에서 배를 찾는 AI는 무엇을 계산할까: NVIDIA GeoNeMo 구조 읽기</h1><p class="article__desc">NVIDIA GeoNeMo의 항만 튜토리얼을 따라 Sentinel-2 전처리, Clay 임베딩, 벡터 검색, 근거 기록까지 데이터가 흐르는 길을 읽습니다.</p><p class="article__meta"><time datetime="2026-12-04">2026년 12월 4일</time><span>· 8분</span></p></header><details class="toc"><summary>목차</summary><ol><li class="toc__d2"><a href="#1-전체-구조-미리-계산하는-길과-질문에-답하는-길">1. 전체 구조: 미리 계산하는 길과 질문에 답하는 길</a></li><li class="toc__d2"><a href="#2-전처리-위성영상을-모델이-읽을-수-있는-칩으로">2. 전처리: 위성영상을 모델이 읽을 수 있는 ‘칩’으로</a></li><li class="toc__d2"><a href="#3-clay-임베딩-칩-하나를-1024개-숫자로">3. Clay 임베딩: 칩 하나를 1,024개 숫자로</a></li><li class="toc__d3"><a href="#clay는-어떻게-학습됐나">Clay는 어떻게 학습됐나?</a></li><li class="toc__d2"><a href="#4-임베딩의-특징-무엇을-비교할-수-있고-무엇은-못-하나">4. 임베딩의 특징: 무엇을 비교할 수 있고, 무엇은 못 하나</a></li><li class="toc__d2"><a href="#5-질의-실행-에이전트는-어떤-도구를-부르나">5. 질의 실행: 에이전트는 어떤 도구를 부르나</a></li><li class="toc__d2"><a href="#6-기록-답변-대신-근거가-붙은-관찰을-남긴다">6. 기록: 답변 대신 ‘근거가 붙은 관찰’을 남긴다</a></li><li class="toc__d2"><a href="#7-정리-geonemo는-무엇이고-어디에-쓸-수-있을까">7. 정리: GeoNeMo는 무엇이고, 어디에 쓸 수 있을까</a></li><li class="toc__d3"><a href="#참고-자료">참고 자료</a></li></ol></details><aside class="toc-side" aria-label="목차"><p class="section-label">목차</p><ol><li><a href="#1-전체-구조-미리-계산하는-길과-질문에-답하는-길" data-toc-link="1-전체-구조-미리-계산하는-길과-질문에-답하는-길">1. 전체 구조: 미리 계산하는 길과 질문에 답하는 길</a></li><li><a href="#2-전처리-위성영상을-모델이-읽을-수-있는-칩으로" data-toc-link="2-전처리-위성영상을-모델이-읽을-수-있는-칩으로">2. 전처리: 위성영상을 모델이 읽을 수 있는 ‘칩’으로</a></li><li><a href="#3-clay-임베딩-칩-하나를-1024개-숫자로" data-toc-link="3-clay-임베딩-칩-하나를-1024개-숫자로">3. Clay 임베딩: 칩 하나를 1,024개 숫자로</a></li><li><a href="#4-임베딩의-특징-무엇을-비교할-수-있고-무엇은-못-하나" data-toc-link="4-임베딩의-특징-무엇을-비교할-수-있고-무엇은-못-하나">4. 임베딩의 특징: 무엇을 비교할 수 있고, 무엇은 못 하나</a></li><li><a href="#5-질의-실행-에이전트는-어떤-도구를-부르나" data-toc-link="5-질의-실행-에이전트는-어떤-도구를-부르나">5. 질의 실행: 에이전트는 어떤 도구를 부르나</a></li><li><a href="#6-기록-답변-대신-근거가-붙은-관찰을-남긴다" data-toc-link="6-기록-답변-대신-근거가-붙은-관찰을-남긴다">6. 기록: 답변 대신 ‘근거가 붙은 관찰’을 남긴다</a></li><li><a href="#7-정리-geonemo는-무엇이고-어디에-쓸-수-있을까" data-toc-link="7-정리-geonemo는-무엇이고-어디에-쓸-수-있을까">7. 정리: GeoNeMo는 무엇이고, 어디에 쓸 수 있을까</a></li></ol></aside><div class="prose"><p>NVIDIA가 위성영상 분석용 오픈 툴킷 GeoNeMo를 발표했어요. 발표문만 보면 “AI 에이전트가 위성영상을 보고 산불과 선박을 찾아낸다”처럼 읽힙니다. 그런데 공식 튜토리얼을 따라가 보니, 에이전트가 사진을 한 장씩 들여다보는 구조가 아니었어요. <strong>위성영상을 미리 숫자 벡터로 바꿔 두고, 질문이 오면 비슷한 벡터를 찾고, 찾은 결과를 근거와 함께 기록</strong>하는 구조에 가까웠습니다.</p>
+<p>이 글은 <a href="https://nvidia.github.io/GeoNeMo/get-started/similar-chips.html">GeoNeMo 공식 튜토리얼</a>의 질문 하나를 끝까지 따라갑니다.</p>
+<blockquote>
+<p>“이 칩에는 배가 보인다. 이 장면들에서 이 칩과 가장 비슷한 칩은 어디인가? 답을 관찰 기록으로 남겨줘.”</p>
+</blockquote>
+<p>공식 문서(GeoNeMo 0.2.0)와 Clay 모델 논문을 읽고 정리한 글이고, 제가 직접 설치해 실행한 결과는 아니에요.</p>
+<p><img src="/assets/geonemo-satellite-agent/official-port.jpg" alt="LA·롱비치 항만의 Sentinel-2 영상. 오른쪽 아래 노란 사각형이 질의에 쓴 예시 칩이다."></p>
+<p><em>출처: <a href="https://nvidia.github.io/GeoNeMo/get-started/similar-chips.html">NVIDIA GeoNeMo 튜토리얼</a>. 2026년 10월 4일 영상, 노란 사각형이 예시 칩. Contains modified Copernicus Sentinel data 2026.</em></p>
+<h2 id="1-전체-구조-미리-계산하는-길과-질문에-답하는-길">1. 전체 구조: 미리 계산하는 길과 질문에 답하는 길</h2>
+<p>먼저 큰 그림부터 볼게요. GeoNeMo의 작업은 <strong>두 단계로 나뉩니다.</strong> 영상이 들어올 때 한 번 돌리는 <em>색인 단계</em>와, 사용자가 질문할 때마다 도는 <em>질의 단계</em>예요. 무거운 GPU 계산은 대부분 색인 단계에 몰려 있고, 질의 단계는 이미 만든 벡터를 비교하고 기록하는 일입니다.</p>
+<p><img src="/assets/geonemo-satellite-agent/00-architecture.png" alt="GeoNeMo 아키텍처. (a) Sentinel-2 원본을 반사도로 바꾸고 10m 격자에서 128픽셀 칩으로 자른다. (b) Clay v1.5가 파장 하이퍼네트워크와 ViT-L 인코더로 칩마다 1,024차원 벡터를 만든다. (c) 에이전트가 MCP로 저장된 예시 칩 벡터를 검색하고, 순위가 매겨진 칩을 근거로 GKB에 관찰 기록을 남긴다."></p>
+<p><em>GeoNeMo 0.2.0 튜토리얼 출력·아키텍처 문서와 Clay v1.5 논문을 바탕으로 재구성. 점수·날짜·칩 위치는 공식 튜토리얼 실행 출력입니다.</em></p>
+<ul>
+<li><strong>(a)·(b) 색인 단계(GPU):</strong> Sentinel-2 원본 → <code>cuGeo</code> 전처리(밴드 읽기, 해상도 맞추기, 칩 자르기) → <code>Clay v1.5</code> 인코더 → 칩마다 1,024차원 벡터 → 검색 색인</li>
+<li><strong>(c) 질의 단계(CPU로도 가능):</strong> 에이전트 → MCP 도구 호출 → 벡터 검색 → 결과를 근거와 함께 GKB(지리공간 지식베이스)에 기록</li>
+</ul>
+<p>공식 전체 아키텍처는 아래와 같아요. GeoNeMo 툴킷 본체는 <strong>센서·도메인·모델 이름을 하나도 모르고</strong>, Sentinel 같은 센서, Clay 같은 모델, 선박 탐지 같은 도메인 기능은 전부 *팩(Pack)*으로 끼워 넣는 구조입니다.</p>
+<p><img src="/assets/geonemo-satellite-agent/official-overview.png" alt="GeoNeMo 공식 아키텍처. 위에 Applications, 가운데 GeoNeMo Toolkit(Knowledge·Tools·Skills·Core), 오른쪽 Agent Orchestration, 아래 Packs(Sentinel·Maritime·Clay·Nemotron)."></p>
+<p><em>출처: <a href="https://nvidia.github.io/GeoNeMo/architecture/index.html">NVIDIA GeoNeMo Architecture</a> (Apache-2.0 저장소 문서).</em></p>
+<p>이 글에서 따라갈 경로는 이 그림의 일부예요. 아래 <strong>Sentinel 팩과 Clay 팩</strong>이 데이터를 만들고, 가운데 <strong>Knowledge의 Shared retrieval과 GKB</strong>가 검색과 기록을 맡고, <strong>MCP tools</strong>가 에이전트와 연결됩니다.</p>
+<h2 id="2-전처리-위성영상을-모델이-읽을-수-있는-칩으로">2. 전처리: 위성영상을 모델이 읽을 수 있는 ‘칩’으로</h2>
+<p>위성영상은 일반 사진과 다르게 생겼어요. RGB 세 장이 아니라 <strong>파장대별로 따로 찍은 흑백 영상 여러 장</strong>이고, 파장대마다 해상도도 다릅니다. 그래서 모델에 넣기 전에 몇 가지를 맞춰야 해요.</p>
+<p><img src="/assets/geonemo-satellite-agent/01-preprocess.png" alt="Sentinel-2 전처리. 10m 밴드 4개와 20m 밴드 6개를 반사도로 변환하고 10m 격자로 맞춘 뒤, 128×128픽셀 칩으로 자르고 Clay 통계로 정규화한다."></p>
+<p><em>GeoNeMo Sentinel 팩 문서 기준으로 재구성. 밴드 해상도는 Sentinel-2 표준 사양.</em></p>
+<p><strong>① 어떤 데이터를 쓰나?</strong> 튜토리얼은 Sentinel-2 <strong>L2A</strong> 제품을 씁니다. L2A는 대기 효과를 보정한 <em>지표면 반사도</em>예요. 구름이 거의 없고 타일 전체를 덮는 영상만 골라, 2026년 10월 4일부터 5일 간격으로 <strong>5개 관측일</strong>(약 3GB)을 내려받습니다.</p>
+<p><strong>② 밴드 10개를 고른다.</strong> 해안 에어로졸이나 수증기 밴드처럼 대기 관측용 밴드는 빼고, 지표를 보는 밴드 10개를 씁니다.</p>
+<table>
+<thead>
+<tr>
+<th>밴드</th>
+<th>파장</th>
+<th>해상도</th>
+<th>주로 보이는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B02·B03·B04</td>
+<td>파랑·초록·빨강</td>
+<td>10m</td>
+<td>눈으로 보는 색</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>근적외선</td>
+<td>10m</td>
+<td>식생, 물과 땅의 경계</td>
+</tr>
+<tr>
+<td>B05·B06·B07·B8A</td>
+<td>레드엣지·좁은 근적외선</td>
+<td>20m</td>
+<td>식생 상태</td>
+</tr>
+<tr>
+<td>B11·B12</td>
+<td>단파적외선</td>
+<td>20m</td>
+<td>수분, 토양, 인공 구조물</td>
+</tr>
+</tbody>
+</table>
+<p>바다 위의 배는 주변 물보다 근적외선과 단파적외선에서 훨씬 밝게 반사돼요. 사람 눈에는 작은 점이어도, 이 밴드들에서는 주변 물과 뚜렷하게 구별됩니다.</p>
+<p><strong>③ 숫자를 반사도로 되돌린다.</strong> 원본 파일에 저장된 값은 정수예요. GeoNeMo는 제품에 기록된 <strong>오프셋과 양자화 값</strong>을 적용해 실제 반사도로 바꿉니다.</p>
+<p><strong>④ 해상도를 하나로 맞춘다.</strong> 20m 밴드 6개를 10m 격자로 다시 샘플링해, 10개 밴드가 같은 픽셀 위치를 가리키게 합니다. 이 단계와 디코딩을 <code>cuGeo</code>가 GPU에서 처리해요.</p>
+<p><strong>⑤ 칩으로 자른다.</strong> 기본 칩 크기는 <strong>128×128픽셀</strong>이에요. 10m 격자이므로 칩 하나가 <strong>약 1.28km × 1.28km</strong> 구역입니다. 튜토리얼은 <code>--bbox</code>로 항만 터미널과 방파제 안팎의 바다만 지정해, 5개 날짜에서 <strong>칩 910개</strong>를 만들었어요.</p>
+<p><strong>⑥ 정규화한다.</strong> 밴드마다 값의 범위가 다르므로, Clay를 학습할 때 쓴 <strong>L2A 밴드별 평균·표준편차</strong>로 맞춥니다. 같은 모델에 넣는 데이터는 학습 때와 같은 척도여야 하니까요.</p>
+<p>결과적으로 칩 하나는 <strong>10(밴드) × 128 × 128</strong> 크기의 숫자 묶음이 되고, 칩마다 원본 제품 이름, 영상 안 픽셀 위치, 중심 좌표, 촬영 시각이 함께 저장됩니다.</p>
+<h2 id="3-clay-임베딩-칩-하나를-1024개-숫자로">3. Clay 임베딩: 칩 하나를 1,024개 숫자로</h2>
+<p>이제 칩을 벡터로 바꿀 차례예요. 이 일은 GeoNeMo가 아니라 외부 오픈 모델 <strong>Clay v1.5</strong>(Apache-2.0)가 합니다. GeoNeMo는 Clay 팩을 통해 이 모델을 호출할 뿐이에요. Clay는 위성영상용으로 만든 <em>파운데이션 모델</em>인데, 구조를 보면 왜 여러 위성에 두루 쓸 수 있는지 보입니다.</p>
+<p><img src="/assets/geonemo-satellite-agent/02-clay-encoder.png" alt="Clay v1.5 인코더 구조. 칩을 8×8 패치로 나누고 위치·시간 정보를 더해 ViT-L 인코더로 1,024차원 벡터를 만든다. 옆 경로의 밴드 파장은 하이퍼네트워크를 거쳐 패치 변환 가중치가 된다."></p>
+<p><em>Clay v1.5 논문(arXiv:2611.35966) Fig. 1과 §2.2를 바탕으로 재구성. 토큰 수는 GeoNeMo 기본 칩(128픽셀) 기준으로 계산.</em></p>
+<p><strong>① 파장으로 입력층을 만든다.</strong> 보통의 이미지 모델은 입력 채널 순서가 고정돼 있어요. RGB 3채널로 학습하면 RGB만 받습니다. Clay는 각 밴드의 <strong>중심 파장</strong>(예: B04 = 0.665μm)을 작은 네트워크에 넣어, 그 밴드 조합에 맞는 <strong>입력 변환 가중치를 즉석에서 생성</strong>합니다. 그래서 밴드 10개짜리 Sentinel-2도, 6개짜리 Landsat도, 4개짜리 항공사진도 같은 모델에 넣을 수 있어요.</p>
+<p><strong>② 8×8 패치로 쪼갠다.</strong> 128픽셀 칩은 가로세로 16개씩, <strong>패치 토큰 256개</strong>가 됩니다. 패치 하나가 지상 80m × 80m예요.</p>
+<p><strong>③ 위치·축척·시간 정보를 더한다.</strong> 각 토큰에 영상 안 위치를 더하는데, 이 위치를 <strong>지상 해상도(GSD)에 맞춰 늘리거나 줄입니다.</strong> 0.5m 항공사진의 패치 하나와 500m MODIS의 패치 하나는 실제로 다른 넓이를 덮기 때문이에요. 여기에 <strong>촬영 주차·시각과 위경도</strong>도 사인·코사인으로 인코딩해 붙입니다.</p>
+<p><strong>④ ViT-L 인코더를 통과한다.</strong> 24층 트랜스포머(파라미터 약 3억 1,100만 개)가 토큰 사이의 관계를 계산하고, 칩 하나당 <strong>1,024차원 벡터 하나</strong>를 내놓습니다. GeoNeMo 튜토리얼 기준으로 칩 910개를 H100 한 장에서 처리하는 데 모델 다운로드를 포함해 약 1분이 걸렸다고 해요.</p>
+<h3 id="clay는-어떻게-학습됐나">Clay는 어떻게 학습됐나?</h3>
+<p>GeoNeMo 튜토리얼은 Clay를 <strong>새로 학습시키지 않습니다.</strong> 공개된 가중치를 그대로 씁니다. 다만 벡터가 어떤 성질을 가지는지 이해하려면 학습 방식을 알아야 해요.</p>
+<p><img src="/assets/geonemo-satellite-agent/03-clay-pretraining.png" alt="Clay v1.5 사전학습. 패치의 75%를 가리고 나머지로 원래 픽셀을 복원하는 손실 90%와, 고정된 DINOv2 교사 모델의 표현에 CLS 토큰을 맞추는 손실 10%를 함께 쓴다."></p>
+<p><em>Clay v1.5 논문 §2.3 기준. 2단계 학습 중 2단계(DINOv2-L 교사) 설정.</em></p>
+<ul>
+<li><strong>가린 부분 복원(90%):</strong> 패치의 75%를 무작위로 가리고, 보이는 25%만으로 가려진 픽셀을 복원하게 합니다. 바다 옆엔 해안선이, 해안선 옆엔 항만 시설이 오는 식의 <em>지표 패턴</em>을 배우게 돼요.</li>
+<li><strong>교사 모델 따라 하기(10%):</strong> 일반 이미지로 학습된 DINOv2 모델이 같은 영상을 보고 만든 표현에, Clay의 요약 토큰(CLS)이 가까워지도록 합니다.</li>
+<li><strong>학습 데이터:</strong> 7개 공개 위성·항공 데이터셋에서 뽑은 256×256 칩 <strong>7,210만 개</strong>(33.8TB)입니다.</li>
+</ul>
+<p>라벨이 없어요. 학습 중에 “이건 배”라고 알려준 적이 없습니다. 그래서 Clay 벡터는 <strong>‘무엇인지’가 아니라 ‘어떻게 생겼는지’를 담은 표현</strong>이라고 보는 게 맞아요.</p>
+<h2 id="4-임베딩의-특징-무엇을-비교할-수-있고-무엇은-못-하나">4. 임베딩의 특징: 무엇을 비교할 수 있고, 무엇은 못 하나</h2>
+<p>벡터가 만들어지면 “비슷하다”는 말이 <strong>벡터 사이의 거리가 가깝다</strong>는 뜻이 됩니다. 이 단순한 정의에서 Clay 임베딩의 특징과 한계가 같이 나와요.</p>
+<p><img src="/assets/geonemo-satellite-agent/04-embedding-space.png" alt="임베딩 공간 개념도. 배가 떠 있는 바다 칩끼리 가깝게 모이고, 빈 바다·항만 시설·주거지는 각각 다른 곳에 모인다. 예시 칩에서 가까운 순서로 후보를 반환한다."></p>
+<p><em>개념도. 실제 1,024차원 공간을 2차원으로 그린 그림이며, 점의 위치는 설명용입니다.</em></p>
+<p><strong>잘하는 것: 예시 하나로 비슷한 장면 찾기.</strong> 튜토리얼에서 “배 한 척이 떠 있는 바다” 칩에 가까운 칩들은 대부분 역시 배가 떠 있는 바다였어요. 넓은 바다 위의 밝은 점은 빈 바다와 확연히 다르게 보이기 때문입니다. 라벨 없이 예시 하나만으로 후보를 좁힐 수 있다는 게 임베딩 검색의 장점이에요.</p>
+<p><strong>못 하는 것 ①: 개수와 종류.</strong> 칩 하나에 벡터 하나라서, 그 안에 배가 한 척인지 세 척인지, 컨테이너선인지 유조선인지는 벡터 거리로 알 수 없습니다. GeoNeMo 문서도 이 검색은 “배를 세지 않고, 선종을 구별하지 않고, 부두에 붙은 배를 터미널과 따로 보지 못한다”고 명시해요.</p>
+<p><strong>못 하는 것 ②: 글로 묻기.</strong> Clay는 텍스트와 함께 학습되지 않았어요. 그래서 “배를 찾아줘”라는 <em>문장</em>을 벡터로 바꿀 수 없고, 반드시 <strong>예시 칩</strong>이 있어야 합니다. 질문에 좌표와 날짜로 예시 칩을 지정한 이유예요.</p>
+<p><strong>주의할 점 ①: 벡터 ‘레시피’가 같아야 한다.</strong> 같은 1,024차원이어도 모델, 정밀도, 칩 크기, 정규화 방식이 다르면 비교할 수 없는 벡터예요. GeoNeMo는 저장할 때 이 레시피를 함께 기록하고, <strong>레시피가 다른 벡터를 같은 표에 추가하려 하면 거부</strong>합니다. 128픽셀로 만든 벡터와 256픽셀로 만든 벡터를 섞으면 안 된다는 뜻이에요.</p>
+<p><strong>주의할 점 ②: 차원을 잘라 쓰지 않는다.</strong> Clay 논문은 1,024차원 중 앞쪽 64개만 잘라 쓰면, 무작위로 고른 64개와 다를 바 없을 만큼 성능이 떨어졌다고 보고합니다. 저장 공간을 아끼려고 앞부분만 쓰면 안 돼요.</p>
+<p><strong>주의할 점 ③: 파장이 있는 밴드만 넣는다.</strong> 입력층을 파장으로 만들기 때문에, 파장이 없는 NDVI나 고도(DEM) 같은 파생 레이어는 Clay에 넣기에 적합하지 않다고 논문이 밝힙니다.</p>
+<h2 id="5-질의-실행-에이전트는-어떤-도구를-부르나">5. 질의 실행: 에이전트는 어떤 도구를 부르나</h2>
+<p>이제 질문이 들어왔을 때의 흐름입니다. 에이전트는 MCP로 GeoNeMo에 연결되고, 튜토리얼 기준으로 <strong>도구 32개와 스킬 리소스 11개</strong>가 노출돼요. 질문 하나에 실제로 쓰인 호출은 6개입니다.</p>
+<p><img src="/assets/geonemo-satellite-agent/05-query-sequence.png" alt="MCP 호출 순서. 검색 대상 확인, 저장된 칩 목록, 임베딩 공간 확인, 예시 칩 벡터로 검색, 관찰 기록 게시, 기록 다시 읽기."></p>
+<p><em>GeoNeMo 튜토리얼의 호출 표를 바탕으로 재구성.</em></p>
+<ol>
+<li><code>retrieval_list_corpora</code> — 검색할 수 있는 데이터셋 확인 (<code>s2-sample</code>, 벡터 910개)</li>
+<li><code>retrieval_list_artifacts</code> — 저장된 칩 목록을 벡터 없이 조회</li>
+<li><code>retrieval_contracts</code> — 이 칩들의 임베딩 공간과 검색 프로필 확인</li>
+<li><code>retrieval_search</code> — <strong>예시 칩의 저장된 벡터</strong>로 5개 날짜 전체에서 가까운 순서대로 검색</li>
+<li><code>gkb_publish</code> — 결과를 관찰 기록으로 게시</li>
+<li><code>gkb_get_artifact</code> — 저장된 기록을 다시 읽어 확인</li>
+</ol>
+<p>4번에서 중요한 점은 <strong>예시 칩도 이미 색인에 있으므로, 질문할 때 Clay를 다시 돌리지 않는다</strong>는 거예요. 그래서 질의 단계는 GPU 없이도 됩니다. 반환 점수는 <em>음의 거리</em>라서 0에 가까울수록 비슷해요. 1위 후보의 점수는 <code>-0.03568</code>, 4위는 <code>-0.06443</code>이었습니다.</p>
+<p><img src="/assets/geonemo-satellite-agent/official-matches.png" alt="예시 칩(왼쪽 위)과 가장 가까운 칩 14개. 모든 칩에 배가 보이며, 칩마다 촬영일과 중심 좌표가 붙어 있다."></p>
+<p><em>출처: <a href="https://nvidia.github.io/GeoNeMo/get-started/similar-chips.html">NVIDIA GeoNeMo 튜토리얼</a>. 질의 칩과 가장 가까운 14개 칩의 트루컬러 영상. Contains modified Copernicus Sentinel data 2026.</em></p>
+<p>가까운 14개 칩 모두에 배가 보였고, 날짜별로는 10월 4일 3개, 14일 2개, 19일 4개, 24일 5개였어요. 그런데 <strong>10월 9일은 하나도 없었습니다.</strong> 문서는 이걸 “9일에 배가 없었다”는 뜻으로 읽으면 안 된다고 분명히 적어요. 상위 14개 안에 들지 못했을 뿐입니다.</p>
+<p>검증 수준도 나눠 봐야 해요. 문서에 출력이 실린 실행은 <strong>에이전트가 할 MCP 호출을 Python 스크립트로 재현한 것</strong>이고, 예시 칩을 고르는 일도 스크립트가 했습니다. 실제 에이전트(하네스)를 연결해 같은 질문을 하면 “에이전트가 직접 호출을 고르고, 같은 도구를 쓸 것으로 예상된다”고 안내합니다.</p>
+<h2 id="6-기록-답변-대신-근거가-붙은-관찰을-남긴다">6. 기록: 답변 대신 ‘근거가 붙은 관찰’을 남긴다</h2>
+<p>제가 GeoNeMo에서 가장 흥미롭게 본 부분은 검색 결과를 <strong>채팅 답변으로 끝내지 않는다</strong>는 점이에요. 결과는 GKB에 관찰 기록으로 저장되고, 기록에는 어떤 칩을 예시로 썼고 어떤 칩을 근거로 봤는지가 함께 남습니다.</p>
+<p><img src="/assets/geonemo-satellite-agent/06-gkb.png" alt="GKB 기록 흐름. 에이전트가 근거와 계보를 붙여 게시하면 스키마 검사 후 Markdown 정본으로 커밋되고, 영수증을 돌려준 뒤 PostgreSQL 검색용 사본이 비동기로 만들어진다."></p>
+<p><em>GeoNeMo GKB 아키텍처 문서 기준으로 재구성.</em></p>
+<ul>
+<li><strong>정본은 Markdown 파일이에요.</strong> 게시가 들어오면 스키마를 검사한 뒤 Markdown 파일을 원자적으로 커밋하고, 이 커밋이 저장 완료 시점입니다.</li>
+<li><strong>영수증을 돌려줍니다.</strong> 호출한 쪽은 기록 ID, 주소, 내용 해시, 검색 반영 상태를 받아요. 같은 요청을 두 번 보내도 한 번만 저장되도록 <em>멱등성 키</em>를 씁니다.</li>
+<li><strong>검색용 데이터는 다시 만들 수 있어요.</strong> PostgreSQL의 검색용 사본은 정본에서 비동기로 만들어지고, DB가 잠시 내려가도 커밋은 유지됩니다.</li>
+</ul>
+<p>에이전트가 내놓은 결론이 나중에 틀렸다고 밝혀져도, <strong>무엇을 근거로 그렇게 판단했는지</strong> 다시 열어볼 수 있다는 뜻이에요. 지리공간 분석처럼 결과가 실제 대응 판단으로 이어지는 영역에서는 정확도만큼 중요한 성질입니다.</p>
+<h2 id="7-정리-geonemo는-무엇이고-어디에-쓸-수-있을까">7. 정리: GeoNeMo는 무엇이고, 어디에 쓸 수 있을까</h2>
+<p>GeoNeMo를 한 문장으로 줄이면, <strong>위성 데이터 처리 도구와 임베딩 검색, 근거 기록을 에이전트가 MCP로 쓸 수 있게 묶은 서버</strong>예요. 새로운 위성영상 모델이 아니고, 이 튜토리얼에서 판단을 내리는 주체도 사실상 Clay 벡터의 거리입니다. 발표문의 “위성에서 직접 실행”은 앞으로의 활용 방향이고, 공개된 튜토리얼은 <strong>지상의 NVIDIA GPU</strong>에서 돌아가요. NVIDIA의 레퍼런스 에이전트를 그대로 쓰려면 별도의 비공개 접근 권한도 필요합니다.</p>
+<p>도시·부동산 분석에 가져온다면 질문의 종류부터 나눠야 해요.</p>
+<ul>
+<li><strong>“이 필지가 공식 침수흔적도와 겹치나?”</strong> — 임베딩 검색으로 풀 문제가 아니에요. 필지 경계와 침수흔적도를 같은 좌표계로 맞추고 PostGIS로 공간 교차를 계산하면 됩니다. GeoNeMo에서 가져올 건 그다음, <strong>어떤 버전의 레이어로 판단했는지를 기록으로 남기는 설계</strong>예요.</li>
+<li><strong>“이 시기에 공사가 진행된 것처럼 보이는 곳을 찾아줘”</strong> — 정답 라벨이 없을 때, 공사 현장 예시 칩 하나로 후보를 좁히는 데 임베딩 검색이 쓸모 있습니다. 다만 그 결과는 사람이 확인할 <em>후보</em>이지, 검증된 탐지가 아니에요.</li>
+</ul>
+<p>결국 이 튜토리얼이 보여주는 건 “AI가 위성영상을 이해한다”가 아니라, <strong>무거운 계산은 미리 해 두고, 에이전트는 도구를 고르고, 결과는 근거와 함께 남기는 분업</strong>입니다. 에이전트를 공간 데이터에 붙일 때 그대로 가져갈 만한 구조라고 생각해요.</p>
+<h3 id="참고-자료">참고 자료</h3>
+<ul>
+<li>NVIDIA, <a href="https://blogs.nvidia.co.kr/blog/geonemo-open-toolkit/">GeoNeMo, 지상에서 우주 궤도까지 지리공간 인텔리전스 가속</a> (2026-12-03)</li>
+<li>NVIDIA GeoNeMo 0.2.0 문서: <a href="https://nvidia.github.io/GeoNeMo/get-started/similar-chips.html">Tutorial: find ships off a port</a> · <a href="https://nvidia.github.io/GeoNeMo/architecture/index.html">Architecture</a> · <a href="https://nvidia.github.io/GeoNeMo/architecture/gkb.html">Knowledge base (GKB)</a> · <a href="https://nvidia.github.io/GeoNeMo/_parts/sentinel/ingest-pipeline.html">Sentinel-2 ingestion pipeline</a> · <a href="https://nvidia.github.io/GeoNeMo/get-started/requirements.html">Requirements</a></li>
+<li><a href="https://github.com/NVIDIA/GeoNeMo">NVIDIA/GeoNeMo GitHub</a> (Apache-2.0)</li>
+<li>Clay Foundation, <a href="https://arxiv.org/abs/2611.35966">Clay v1.5: An Open Sensor-Agnostic Earth Observation Foundation Model</a> (arXiv, 2026) · <a href="https://clay-foundation.github.io/model/release-notes/specification.html">Clay v1.5 모델 사양</a></li>
+</ul></div><ul class="article__tags" aria-label="태그"><li><a href="/tags/GeoNeMo">#GeoNeMo</a></li><li><a href="/tags/GeoAI">#GeoAI</a></li><li><a href="/tags/%EC%9C%84%EC%84%B1%EC%98%81%EC%83%81">#위성영상</a></li><li><a href="/tags/%EC%9E%84%EB%B2%A0%EB%94%A9">#임베딩</a></li><li><a href="/tags/AI%20Agent">#AI Agent</a></li></ul></article><section class="related" aria-labelledby="related-title"><h2 id="related-title" class="section-label">이어서 읽기</h2><ol class="post-list"><li class="post-row" data-topics="model-architecture"><a href="/cellgemma-cell-response"><time class="post-row__date" datetime="2026-12-03">2026.12.03</time><span class="post-row__main"><span class="post-row__title">CellGemma는 약물 반응을 어떻게 예측하나: 유전자 토큰에서 발현량까지</span><span class="post-row__desc">왜 언어 모델 Gemma로 세포의 숫자 발현량을 예측할까? 전체 아키텍처와 Infigratinib–LoVo 예시를 따라가며 잔차 문제 정의, STRING PPI 직렬화, MLP 수치 복원 구조를 풀어 읽습니다.</span></span><span class="post-row__meta"><span class="topic-chip" style="--topic:#5f9ea0">Model</span><span>9분</span></span></a></li><li class="post-row" data-topics="model-architecture"><a href="/inkling-loop-economics"><time class="post-row__date" datetime="2026-11-29">2026.11.29</time><span class="post-row__main"><span class="post-row__title">루프 트랜스포머는 왜 같은 층을 다시 쓸까?</span><span class="post-row__desc">풀이를 한 줄 더 쓰면 모델은 왜 더 계산할 수 있을까? GPT-2의 다음 토큰 예측에서 출발해 Inkling 2 Mini가 계산을 토큰 안으로 옮기는 과정과 그 효과를 살펴본다.</span></span><span class="post-row__meta"><span class="topic-chip" style="--topic:#5f9ea0">Model</span><span>7분</span></span></a></li><li class="post-row" data-topics="model-architecture"><a href="/qwen4-architecture-reading"><time class="post-row__date" datetime="2026-11-18">2026.11.18</time><span class="post-row__main"><span class="post-row__title">Qwen4 아키텍처 그림 읽기: GDN·QSA·MoE는 각각 무슨 일을 할까?</span><span class="post-row__desc">긴 문맥을 압축하는 GDN, 관련 구간을 고르는 QSA, 네 갈래 잔차 경로와 N-gram 조회를 그림으로 따라갑니다.</span></span><span class="post-row__meta"><span class="topic-chip" style="--topic:#5f9ea0">Model</span><span>4분</span></span></a></li></ol></section></main><footer class="site-footer"><div class="site-footer__inner"><span class="site-footer__name">Sunjae blog</span><nav aria-label="사이트 정보"><a href="/topics">Topics</a><a href="/source-policy">Source policy</a><a href="/llms.txt">llms.txt</a><a href="/index.xml">RSS</a><a href="https://github.com/Sunjae-k">GitHub</a></nav><span class="site-footer__copy">© 2026 Sunjae Kim</span></div></footer><dialog class="search" data-search><form method="dialog" class="search__box"><input type="search" placeholder="제목, 설명, 태그로 검색" aria-label="검색어" autocomplete="off" data-search-input><button class="icon-btn" aria-label="닫기">esc</button></form><ol class="search__results" data-search-results></ol></dialog><script type="module">var e=null;async function t(){return e||=await(await fetch(`/search-index.json`)).json(),e}function n(e,t){let n=e.title.toLowerCase(),r=`${e.description} ${e.tags.join(` `)}`.toLowerCase(),i=0;for(let e of t)if(n.includes(e))i+=3;else if(r.includes(e))i+=1;else return 0;return i}function r(){let e=document.querySelector(`[data-search]`),r=document.querySelector(`[data-search-input]`),i=document.querySelector(`[data-search-results]`);if(!e||!r||!i)return;let a=async()=>{e.showModal(),r.select(),await t()};document.querySelectorAll(`[data-search-open]`).forEach(e=>e.addEventListener(`click`,a)),document.addEventListener(`keydown`,t=>{let n=t.target.closest(`input, textarea, [contenteditable]`);t.key===`/`&&!n&&!e.open&&(t.preventDefault(),a())}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),r.addEventListener(`input`,async()=>{let e=r.value.toLowerCase().split(/\s+/).filter(Boolean);if(i.replaceChildren(),!e.length)return;let a=(await t()).map(t=>[t,n(t,e)]).filter(([,e])=>e>0).sort((e,t)=>t[1]-e[1]).slice(0,8);if(a.length)for(let[e]of a){let t=document.createElement(`li`),n=document.createElement(`a`);n.href=`/${e.slug}`;let r=document.createElement(`strong`);r.textContent=e.title;let a=document.createElement(`span`);a.textContent=e.description,n.append(r,a),t.append(n),i.append(t)}else{let e=document.createElement(`li`);e.className=`search__empty`,e.textContent=`맞는 글이 없어요.`,i.append(e)}})}function i(){document.querySelector(`[data-theme-toggle]`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`theme`,e)})}i(),r();</script></body></html><script type="module" src="/_astro/_slug_.astro_astro_type_script_index_0_lang.cbZbSozO.js"></script>
